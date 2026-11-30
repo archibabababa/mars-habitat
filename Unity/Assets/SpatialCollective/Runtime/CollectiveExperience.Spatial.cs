@@ -96,7 +96,8 @@ namespace SpatialCollective
             if(!SpatialEditing)  
             {
                 // A deliberate one-handed middle pinch jumps to a selected/model-pointed cabin.
-                // Lock the target at gesture onset so late hand-ray jitter cannot change the destination.
+                // Lock the target at gesture onset so late hand-ray jitter cannot change the
+                // destination.
                 bool jumpGesture=frame.rightMiddlePinch&&!frame.leftMiddlePinch&&!frame.primary&&!frame.secondary;
                 if(jumpGesture&&!spatialActionLatched)
                 {
@@ -205,8 +206,9 @@ namespace SpatialCollective
             spatialClock+=dt;
             if(spatialMode==SpatialMode.PendingRight)
             {
-                // An overview click navigates on release. A second index pinch above converts it
-                // into a two-hand edit of the current selection, without entering the pointed room.
+                // An overview click navigates on release. A second index pinch above
+                // converts it into a two-hand edit of the current selection,
+                // without entering the pointed room.
                 if(pendingOverviewClick){SetSpatialPointer(frame.hasPointer,ray,pendingSpatialNode);return;}
                 if(spatialClock<.22f)return;
                 if(!spatialTargetResolved)
@@ -214,7 +216,8 @@ namespace SpatialCollective
                     if(pendingSpatialNode>=0)SelectSpatialNode(pendingSpatialNode,false);
                     pendingSpatialNode=-1;spatialTargetResolved=true;
                     spatialValue=selectedRegion>=4?rig.GetTravel(selectedRegion-4):rig.GetBaseline(selectedRegion);
-                    // Pinch closure/selection motion does not deform or move the newly selected cabin.
+                    // Pinch closure/selection motion does not deform or move the newly selected
+                    // cabin.
                     spatialRightStart=frame.rightPosition;
                 }
                 float motion=selectedRegion>=4?Vector3.Dot(frame.rightPosition-spatialRightStart,spatialTravelAxis):frame.rightPosition.y-spatialRightStart.y;
@@ -239,24 +242,28 @@ namespace SpatialCollective
                     SetSpatialShape(value,dt);
                     break;
                 case SpatialMode.Travel:
-                    value+=DeliberateMotion(Vector3.Dot(frame.rightPosition-spatialRightStart,spatialTravelAxis))*(selectedRegion==5?-1:1)/handTravel;
-                    rig.SetTravel(selectedRegion-4,value);
+                    value += DeliberateMotion(Vector3.Dot(
+                        frame.rightPosition - spatialRightStart, spatialTravelAxis))
+                        * (selectedRegion == 5 ? -1 : 1) / handTravel;
+                    rig.SetTravel(selectedRegion - 4, value);
                     break;
                 case SpatialMode.Coupling:
-                    value+=(frame.leftPosition.y-spatialLeftStart.y)*2/handTravel;
-                    rig.coupled=true;
-                    if(selectedRegion==0)
-                        for(int i=0;i<3;i++)
-                            rig.SetCoupling(i,value);
+                    value += (frame.leftPosition.y - spatialLeftStart.y) * 2 / handTravel;
+                    rig.coupled = true;
+                    if (selectedRegion == 0)
+                        for (int i = 0; i < 3; i++)
+                            rig.SetCoupling(i, value);
                     else 
-                        rig.SetCoupling(selectedRegion-1,value);
+                        rig.SetCoupling(selectedRegion - 1, value);
                     break;
             }
-            rig.MarkDirty();feedback="Direct "+spatialMode+" gesture. Release to keep the result.";
+            rig.MarkDirty();
+            feedback = "Direct " + spatialMode + " gesture. Release to keep the result.";
         }
         private void SetSpatialShape(float target,float dt)
         {
-            // Smooth tracking noise and cap inflation speed. Releasing keeps the displayed value.
+            // Smooth tracking noise and cap inflation speed.
+            // Releasing keeps the displayed value.
             float current=rig.GetBaseline(selectedRegion);
             float eased=Mathf.Lerp(current,Mathf.Clamp01(target),1-Mathf.Exp(-dt/.12f));
             rig.SetBaseline(selectedRegion,Mathf.MoveTowards(current,eased,shapeSpeed*dt));
